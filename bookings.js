@@ -24,6 +24,9 @@ document.addEventListener("DOMContentLoaded", function () {
       if (firstVariant) return getEventDate(firstVariant, allEvents);
     }
 
+    const start = Date.parse(event.details?.eventStartsAtISO);
+    if (Number.isFinite(start)) return new Date(start);
+
     let dateStr = event.date || "";
     if (!dateStr) return new Date(0);
 
