@@ -10,10 +10,14 @@ import {
   isVisible,
   bookingUrl,
   slotAvailable,
+  timestamp,
 } from "./rules";
 import { useBoundaryClock } from "../lib/useBoundaryClock";
 
-export function createBookings(state: SiteContent) {
+export function createBookings(
+  state: SiteContent,
+  previewId: () => string | null = () => null,
+) {
   const boundaries = createMemo(
     () =>
       [
@@ -31,10 +35,28 @@ export function createBookings(state: SiteContent) {
     { name: "booking-boundaries" },
   );
   const now = useBoundaryClock(boundaries);
+  const previewEvent = createMemo(
+    () => {
+      const id = previewId();
+      return id &&
+        state.carousel.some(
+          (slide) => slide.countdownBeforeBooking && slide.eventId === id,
+        )
+        ? id
+        : null;
+    },
+    { name: "poster-reveal-preview" },
+  );
+  const eventTime = (event: BookingEvent) => {
+    const current = now();
+    if (previewEvent() !== event.id) return current;
+    const opensAt = timestamp(event.details.bookingOpensAtISO);
+    return Number.isFinite(opensAt) ? Math.max(current, opensAt) : current;
+  };
   const sameItems = <T>(a: T[], b: T[]) =>
     a.length === b.length && a.every((item, index) => item === b[index]);
   const visible = createMemo(
-    () => state.events.filter((event) => isVisible(event, now())),
+    () => state.events.filter((event) => isVisible(event, eventTime(event))),
     { name: "visible-bookings", equals: sameItems },
   );
   const upcoming = createMemo(
@@ -82,10 +104,11 @@ export function createBookings(state: SiteContent) {
       state.events.find(
         (event) => event.id === id && event.status !== "hidden",
       ),
-    canBook: (event: BookingEvent) => canBook(event, now()),
-    hasOpened: (event: BookingEvent) => hasBookingOpened(event, now()),
+    canBook: (event: BookingEvent) => canBook(event, eventTime(event)),
+    hasOpened: (event: BookingEvent) =>
+      hasBookingOpened(event, eventTime(event)),
     hasEnded: (event: BookingEvent) => hasBookingEnded(event, now()),
-    bookingUrl: (event: BookingEvent) => bookingUrl(event, now()),
+    bookingUrl: (event: BookingEvent) => bookingUrl(event, eventTime(event)),
     slotAvailable: (option: BookingOption) =>
       slotAvailable(option, state.events, now()),
     price: (event: BookingEvent) =>

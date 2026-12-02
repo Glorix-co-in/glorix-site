@@ -178,13 +178,12 @@ async function eventExists(
     if (requiredLink) invalid("Choose the event linked to this content.");
     return;
   }
-  if (
-    !(await ctx.db
-      .query("events")
-      .withIndex("by_event_id", (q) => q.eq("id", id))
-      .unique())
-  )
-    invalid(`The linked event '${id}' was not found.`);
+  const event = await ctx.db
+    .query("events")
+    .withIndex("by_event_id", (q) => q.eq("id", id))
+    .unique();
+  if (!event) invalid(`The linked event '${id}' was not found.`);
+  return event;
 }
 
 async function validate(ctx: MutationCtx, change: CollectionChange) {
@@ -228,15 +227,24 @@ async function validate(ctx: MutationCtx, change: CollectionChange) {
       }
       break;
     }
-    case "carousel":
+    case "carousel": {
       required(change.data.desktopImage, "Desktop image");
       required(change.data.alt, "Image description");
-      await eventExists(
+      const event = await eventExists(
         ctx,
         change.data.eventId,
-        change.data.showWhenBookingOpen,
+        change.data.showWhenBookingOpen || change.data.countdownBeforeBooking,
       );
+      if (change.data.countdownBeforeBooking) {
+        const opensAt = event?.details.bookingOpensAtISO;
+        if (!opensAt)
+          invalid(
+            "Set a booking opening time on the linked event before enabling its poster reveal.",
+          );
+        timestamp(opensAt);
+      }
       break;
+    }
     case "collaborations":
       required(change.data.name, "Name");
       required(change.data.logo, "Logo");
@@ -277,6 +285,7 @@ async function validate(ctx: MutationCtx, change: CollectionChange) {
         campaign.effects.homeCarousel,
         campaign.effects.homePopup,
       ]) {
+        if (!slide) continue;
         required(slide.desktopImage, "Campaign image");
         required(slide.alt, "Campaign image description");
         await eventExists(ctx, slide.eventId, slide.showWhenBookingOpen);
@@ -390,7 +399,7 @@ export const remove = mutation({
         campaigns.some(
           (campaign) =>
             campaign.eventIds.includes(id) ||
-            campaign.effects.homeCarousel.eventId === id ||
+            campaign.effects.homeCarousel?.eventId === id ||
             campaign.effects.homePopup.eventId === id,
         )
       )

@@ -112,6 +112,18 @@ export const saveEvent = mutation({
         });
       }
     }
+    if (
+      current?.details.bookingOpensAtISO &&
+      !event.details.bookingOpensAtISO &&
+      (await ctx.db.query("carousel").collect()).some(
+        (slide) => slide.eventId === event.id && slide.countdownBeforeBooking,
+      )
+    )
+      throw new ConvexError({
+        code: "INVALID",
+        message:
+          "Disable this event’s home carousel countdown before clearing its booking opening time.",
+      });
     for (const option of event.bookingOptions ?? []) {
       if (!option.date.trim() || !option.time.trim())
         throw new ConvexError({

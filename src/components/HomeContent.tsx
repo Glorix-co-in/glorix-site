@@ -1,35 +1,61 @@
 import styles from "./Collaborations.module.css";
 import { createMemo, For } from "solid-js";
 import { useBookings } from "../bookings/useBookings";
+import { timestamp } from "../bookings/rules";
 import { useContent } from "../content/useContent";
 import MediaCarousel from "./MediaCarousel";
 import GalleryGrid from "./GalleryGrid";
 export function HomeCarousel() {
   const bookings = useBookings();
   const content = useContent();
+  const reveal = createMemo(
+    () => {
+      for (const slide of content.carousel) {
+        if (!slide.countdownBeforeBooking) continue;
+        const event = bookings.getEvent(slide.eventId);
+        const opensAt = timestamp(event?.details.bookingOpensAtISO);
+        if (event && Number.isFinite(opensAt) && !bookings.hasOpened(event))
+          return { opensAt, title: event.title };
+      }
+      return undefined;
+    },
+    { name: "home-poster-reveal" },
+  );
   const slides = createMemo(
     () => {
       const campaigns = bookings
         .campaigns()
-        .map((campaign) => campaign.effects.homeCarousel);
+        .flatMap(({ effects }) =>
+          effects.homeCarousel ? [effects.homeCarousel] : [],
+        );
       return [
         ...campaigns.filter((slide) => slide.position !== "last"),
         ...content.carousel,
         ...campaigns.filter((slide) => slide.position === "last"),
-      ].filter(
-        (slide) =>
+      ].filter((slide) => {
+        const event = bookings.getEvent(slide.eventId);
+        if (
+          "countdownBeforeBooking" in slide &&
+          slide.countdownBeforeBooking &&
+          (!event || !bookings.hasOpened(event))
+        )
+          return false;
+        return (
           !slide.showWhenBookingOpen ||
-          ("eventId" in slide &&
-            slide.eventId &&
-            Boolean(
-              bookings.getEvent(slide.eventId) &&
-              bookings.canBook(bookings.getEvent(slide.eventId)!),
-            )),
-      );
+          Boolean(event && bookings.canBook(event))
+        );
+      });
     },
     { name: "home-slides" },
   );
-  return <MediaCarousel slides={slides()} label="Featured events" home />;
+  return (
+    <MediaCarousel
+      slides={slides()}
+      label="Featured events"
+      reveal={reveal()}
+      home
+    />
+  );
 }
 export function HomeGallery() {
   const content = useContent();

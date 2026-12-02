@@ -14,7 +14,7 @@ export default function EventCard(props: {
   const featured = () => Boolean(props.upcoming && props.event.isFeatured);
   const image = () =>
     featured()
-      ? eventMedia(props.event).mobileImage
+      ? props.event.featuredBookingImage || eventMedia(props.event).mobileImage
       : !props.upcoming
         ? eventMedia(props.event).desktopImage
         : props.event.image;

@@ -8,9 +8,18 @@ import NavigationStatus from "./components/NavigationStatus";
 import LoadingShell from "./components/LoadingShell";
 import { ContentContext, createContent } from "./content/useContent";
 import { useLocation } from "@solidjs/router";
+import {
+  allowsRevealPreview,
+  revealPreviewParam,
+} from "./bookings/revealPreview";
 function PublicContent(props: ParentProps) {
   const content = createContent();
-  const bookings = createBookings(content.state);
+  const location = useLocation();
+  const bookings = createBookings(content.state, () =>
+    !import.meta.env.SSR && allowsRevealPreview(window.location.hostname)
+      ? new URLSearchParams(location.search).get(revealPreviewParam)
+      : null,
+  );
   return (
     <BookingsContext value={bookings}>
       <ContentContext value={content.state}>

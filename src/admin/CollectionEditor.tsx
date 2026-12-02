@@ -1,10 +1,15 @@
 import { For, Show } from "solid-js";
-import type { CollectionChange } from "../../shared/content";
+import type { CollectionChange, ContentData } from "../../shared/content";
 import type { Doc } from "../../convex/_generated/dataModel";
 import { collections, fieldValue, type Field } from "./collections";
 import type { CollectionEditorState } from "./useCollectionEditor";
 import { ToggleField, TextField, Section } from "./EventFields";
 import CampaignFields from "./CampaignFields";
+import { formatBookingOpening } from "../bookings/formatters";
+import {
+  allowsRevealPreview,
+  revealPreviewParam,
+} from "../bookings/revealPreview";
 import styles from "./Admin.module.css";
 
 function CollectionField(props: {
@@ -90,6 +95,81 @@ function CollectionField(props: {
   );
 }
 
+function CarouselRevealFields(props: {
+  slide: ContentData<"carousel">;
+  events: Doc<"events">[];
+  editor: CollectionEditorState;
+}) {
+  const linkedEvent = () =>
+    props.events.find((event) => event.id === props.slide.eventId);
+  const opensLabel = () =>
+    formatBookingOpening(linkedEvent()?.details.bookingOpensAtISO);
+  const previewSearch = () =>
+    "?" +
+    new URLSearchParams({ [revealPreviewParam]: props.slide.eventId ?? "" });
+
+  return (
+    <Show when={linkedEvent()}>
+      {(event) => (
+        <div class={styles.wide}>
+          <button
+            class={styles.secondary}
+            type="button"
+            onClick={() => {
+              const { details, image } = event();
+              props.editor.field(
+                "desktopImage",
+                details.detailsImage?.landscape || image,
+              );
+              props.editor.field(
+                "mobileImage",
+                details.detailsImage?.portrait || image,
+              );
+              props.editor.field("alt", event().title);
+            }}
+          >
+            Use linked event posters
+          </button>
+          <Show when={props.slide.countdownBeforeBooking}>
+            <p class={styles.hint}>
+              {opensLabel()
+                ? `The poster replaces the countdown when booking opens on ${opensLabel()} IST.`
+                : "Set a booking opening date and time on the linked event first."}
+            </p>
+            <Show
+              when={
+                opensLabel() &&
+                !import.meta.env.SSR &&
+                allowsRevealPreview(window.location.hostname)
+              }
+            >
+              <p class={styles.hint}>
+                Test the published reveal{" "}
+                <a
+                  href={`/${previewSearch()}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  on the homepage
+                </a>
+                {" or "}
+                <a
+                  href={`/bookings${previewSearch()}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  in bookings
+                </a>
+                .
+              </p>
+            </Show>
+          </Show>
+        </div>
+      )}
+    </Show>
+  );
+}
+
 export default function CollectionEditor(props: {
   draft: CollectionChange;
   editor: CollectionEditorState;
@@ -122,6 +202,15 @@ export default function CollectionEditor(props: {
                   />
                 )}
               </For>
+              <Show when={props.draft.table === "carousel" && props.draft.data}>
+                {(slide) => (
+                  <CarouselRevealFields
+                    slide={slide()}
+                    events={props.events}
+                    editor={props.editor}
+                  />
+                )}
+              </Show>
             </Section>
           }
         >

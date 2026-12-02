@@ -597,6 +597,14 @@ export default function EventEditor(props: {
               onChange={(value) => props.editor.change("image", value)}
             />
             <TextField
+              label="Featured booking card image"
+              value={props.event.featuredBookingImage}
+              hint="Optional landscape poster for this event’s featured Upcoming Events card."
+              onChange={(value) =>
+                props.editor.change("featuredBookingImage", optional(value))
+              }
+            />
+            <TextField
               label="Landscape image"
               value={props.event.details.detailsImage?.landscape}
               onChange={(value) => props.editor.image("landscape", value)}

@@ -102,6 +102,12 @@
     aspect-ratio: 16 / 9;
   }
 }
+@media (max-width: 759px), (max-width: 768px) and (orientation: portrait) {
+  .revealHome {
+    height: auto;
+    min-height: 0;
+  }
+}
 @media (min-width: 768px) and (max-width: 1023px) {
   .event {
     height: 350px;

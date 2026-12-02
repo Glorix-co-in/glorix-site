@@ -1,7 +1,8 @@
 import styles from "./MediaCarousel.module.css";
 import layout from "../styles/site.module.css";
-import { createSignal, For, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, For, Show } from "solid-js";
 import { useMediaQuery } from "../lib/useMediaQuery";
+import PosterReveal from "./PosterReveal";
 export interface Slide {
   desktopImage: string;
   mobileImage?: string;
@@ -12,19 +13,26 @@ export default function MediaCarousel(props: {
   slides: Slide[];
   label: string;
   home?: boolean;
+  reveal?: { opensAt: number; title: string };
 }) {
   const mobile = useMediaQuery(() =>
     props.home ? "(max-width: 768px)" : "(max-width: 1024px)",
   );
   const [index, setIndex] = createSignal(0, { name: "carousel-index" });
   let startX = 0;
-  onSettled(() => {
-    const timer = setInterval(() => {
-      if (!document.hidden && props.slides.length > 1)
-        setIndex((value) => (value + 1) % props.slides.length);
-    }, 3000);
-    return () => clearInterval(timer);
-  });
+  createEffect(
+    () => Boolean(props.reveal),
+    (showingReveal) => {
+      setIndex(0);
+      if (showingReveal) return;
+      const timer = setInterval(() => {
+        if (!document.hidden && props.slides.length > 1)
+          setIndex((value) => (value + 1) % props.slides.length);
+      }, 3000);
+      return () => clearInterval(timer);
+    },
+    { name: "carousel-autoplay" },
+  );
   const image = (slide: Slide) =>
     "/" +
     (mobile() ? slide.mobileImage || slide.desktopImage : slide.desktopImage);
@@ -106,10 +114,20 @@ export default function MediaCarousel(props: {
     >
       <div
         id="home"
-        class={[styles.home, layout.fullBleed]}
+        class={[
+          styles.home,
+          layout.fullBleed,
+          { [styles.revealHome]: Boolean(props.reveal) },
+        ]}
         data-animate="home-carousel"
       >
-        <section class={styles.viewport}>{content}</section>
+        <section class={styles.viewport}>
+          <Show when={props.reveal} fallback={content}>
+            {(reveal) => (
+              <PosterReveal opensAt={reveal().opensAt} title={reveal().title} />
+            )}
+          </Show>
+        </section>
       </div>
     </Show>
   );

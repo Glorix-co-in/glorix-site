@@ -1,4 +1,4 @@
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import type { ContentData } from "../../shared/content";
 import type { Doc } from "../../convex/_generated/dataModel";
 import type { CollectionEditorState } from "./useCollectionEditor";
@@ -143,40 +143,56 @@ export default function CampaignFields(props: {
       </Section>
       <div class={styles.campaignPromotions}>
         <Section fieldsClass={styles.collectionFields}>
-          <SlideFields
-            label="Carousel"
-            value={props.value.effects.homeCarousel}
-            events={props.events}
-            onChange={(patch) =>
-              props.editor.campaign((draft) => {
-                Object.assign(draft.effects.homeCarousel, patch);
-              })
-            }
-          />
-          <label class={styles.field}>
-            <span>Carousel placement</span>
-            <select
-              value={props.value.effects.homeCarousel.position}
-              onChange={(event) => {
-                const value = event.currentTarget.value as "first" | "last";
-                props.editor.campaign((draft) => {
-                  draft.effects.homeCarousel.position = value;
-                });
-              }}
-            >
-              <option value="first">Before regular slides</option>
-              <option value="last">After regular slides</option>
-            </select>
-          </label>
           <ToggleField
-            label="Only while booking is open"
-            checked={props.value.effects.homeCarousel.showWhenBookingOpen}
-            onChange={(value) =>
+            label="Add a home carousel promotion"
+            checked={Boolean(props.value.effects.homeCarousel)}
+            onChange={(enabled) =>
               props.editor.campaign((draft) => {
-                draft.effects.homeCarousel.showWhenBookingOpen = value;
+                draft.effects.homeCarousel = enabled
+                  ? { desktopImage: "", alt: "", position: "first" }
+                  : undefined;
               })
             }
           />
+          <Show when={props.value.effects.homeCarousel}>
+            {(carousel) => {
+              const update = (patch: Partial<ReturnType<typeof carousel>>) =>
+                props.editor.campaign((draft) => {
+                  if (draft.effects.homeCarousel)
+                    Object.assign(draft.effects.homeCarousel, patch);
+                });
+              return (
+                <>
+                  <SlideFields
+                    label="Carousel"
+                    value={carousel()}
+                    events={props.events}
+                    onChange={update}
+                  />
+                  <label class={styles.field}>
+                    <span>Carousel placement</span>
+                    <select
+                      value={carousel().position}
+                      onChange={(event) =>
+                        update({
+                          position: event.currentTarget.value as
+                            "first" | "last",
+                        })
+                      }
+                    >
+                      <option value="first">Before regular slides</option>
+                      <option value="last">After regular slides</option>
+                    </select>
+                  </label>
+                  <ToggleField
+                    label="Only while booking is open"
+                    checked={carousel().showWhenBookingOpen}
+                    onChange={(value) => update({ showWhenBookingOpen: value })}
+                  />
+                </>
+              );
+            }}
+          </Show>
         </Section>
         <Section fieldsClass={styles.collectionFields}>
           <SlideFields

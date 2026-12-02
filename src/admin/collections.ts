@@ -92,6 +92,11 @@ export const collections = {
       { key: "alt", label: "Image description", required: true },
       { key: "eventId", label: "Linked event", kind: "event" },
       {
+        key: "countdownBeforeBooking",
+        label: "Show poster reveal countdown before booking opens",
+        kind: "checkbox",
+      },
+      {
         key: "showWhenBookingOpen",
         label: "Only show while booking is open",
         kind: "checkbox",
@@ -119,7 +124,6 @@ export const collections = {
       endsAt: new Date(Date.now() + 86400000).toISOString(),
       eventIds: [],
       effects: {
-        homeCarousel: { desktopImage: "", alt: "", position: "first" as const },
         homePopup: { desktopImage: "", alt: "" },
       },
     }),

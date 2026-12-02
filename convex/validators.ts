@@ -26,6 +26,8 @@ export const bookingAnnouncement = v.object({
   countdownDescription: v.optional(v.string()),
 });
 export const bookingDetails = v.object({
+  date: v.optional(v.string()),
+  dateRange: v.optional(v.union(v.string(), v.null())),
   time: v.optional(v.union(v.string(), v.array(v.string()))),
   tags: v.optional(v.array(v.string())),
   duration: v.optional(v.string()),
@@ -47,9 +49,11 @@ export const bookingDetails = v.object({
     ),
   ),
   aboutEvent: v.optional(v.string()),
+  description: v.optional(v.string()),
   highlights: v.optional(v.array(v.string())),
   priceFrom: v.optional(v.number()),
   bookingOpensAtISO: v.optional(v.string()),
+  bookingOpensAt: v.optional(v.string()),
   bookingEndsAtISO: v.optional(v.string()),
   eventStartsAtISO: v.optional(v.string()),
   detailsImage: v.optional(
@@ -65,6 +69,7 @@ export const bookingEvent = v.object({
   id: v.string(),
   title: v.string(),
   image: v.string(),
+  featuredBookingImage: v.optional(v.string()),
   date: v.string(),
   status: bookingStatus,
   bookingLink: v.union(v.string(), v.null()),
@@ -101,7 +106,10 @@ export const contentValidators = {
     homeOrder: v.optional(v.number()),
     homeObjectPosition: v.optional(v.string()),
   }),
-  carousel: slide,
+  carousel: v.object({
+    ...slide.fields,
+    countdownBeforeBooking: v.optional(v.boolean()),
+  }),
   collaborations: v.object({ name: v.string(), logo: v.string() }),
   campaigns: v.object({
     id: v.string(),
@@ -111,10 +119,12 @@ export const contentValidators = {
     eventIds: v.array(v.string()),
     effects: v.object({
       priceFrom: v.optional(v.number()),
-      homeCarousel: v.object({
-        ...slide.fields,
-        position: v.union(v.literal("first"), v.literal("last")),
-      }),
+      homeCarousel: v.optional(
+        v.object({
+          ...slide.fields,
+          position: v.union(v.literal("first"), v.literal("last")),
+        }),
+      ),
       homePopup: slide,
     }),
   }),
