@@ -16,6 +16,7 @@ import type * as publishing from "../publishing.js";
 import type * as seed from "../seed.js";
 import type * as seedData_events from "../seedData/events.js";
 import type * as seedData_index from "../seedData/index.js";
+import type * as seedData_kirdaar from "../seedData/kirdaar.js";
 import type * as validators from "../validators.js";
 
 import type {
@@ -33,6 +34,7 @@ declare const fullApi: ApiFromModules<{
   seed: typeof seed;
   "seedData/events": typeof seedData_events;
   "seedData/index": typeof seedData_index;
+  "seedData/kirdaar": typeof seedData_kirdaar;
   validators: typeof validators;
 }>;
 
