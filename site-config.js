@@ -14,6 +14,20 @@ window.GLORIX_CONFIG = (function () {
     }
   }
   const params = new URLSearchParams(window.location.search);
+  const revealPreviewHosts = new Set([
+    "localhost",
+    "127.0.0.1",
+    "[::1]",
+    "staging--glorix-new.netlify.app",
+  ]);
+  const revealPreviewEventId = "kirdaar-live-2026";
+  const previewReveal = revealPreviewHosts.has(window.location.hostname) &&
+    params.get("preview-reveal") === revealPreviewEventId;
+
+  function isRevealPreviewFor(eventId) {
+    return previewReveal && revealPreviewEventId === eventId;
+  }
+
   const forceOpen = canUseLocalOverride &&
     (params.get("bookingopen") === "1" || params.get("bookingopen") === "true");
 
@@ -40,7 +54,7 @@ window.GLORIX_CONFIG = (function () {
 
   async function loadJson(path) {
     try {
-      const response = await fetch(path);
+      const response = await fetch(path, { cache: "no-cache" });
       if (!response.ok) throw new Error(`Failed to load ${path}`);
       return await response.json();
     } catch (error) {
@@ -220,6 +234,7 @@ window.GLORIX_CONFIG = (function () {
   }
 
   function hasBookingOpenedFor(eventId) {
+    if (isRevealPreviewFor(eventId)) return true;
     const override = getBookingOverride();
     if (override === "private") return false;
     if (override === "public" || forceOpen) return true;
@@ -247,6 +262,7 @@ window.GLORIX_CONFIG = (function () {
     isBookingOpen,
     getBookingOpensAtISO: () => bookingOpensAtISO,
     isBookingOpenFor,
+    isRevealPreviewFor,
     hasBookingOpenedFor,
     hasBookingEndedFor,
     getBookingOpensAtISOFor,

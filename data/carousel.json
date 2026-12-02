@@ -1,7 +1,11 @@
 [
   {
-    "desktopImage": "assets/home/work-in-progress.avif",
-    "mobileImage": "assets/home/work-in-progress.avif",
-    "alt": "Work in progress"
+    "posterRevealEventId": "kirdaar-live-2026"
+  },
+  {
+    "desktopImage": "assets/home/kirdaar_live_2026_carousel_landscape.avif",
+    "mobileImage": "assets/home/kirdaar_live_2026_carousel_portrait.avif",
+    "hideBeforePosterReveal": true,
+    "alt": "Kirdaar Live in Delhi"
   }
 ]
