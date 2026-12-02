@@ -3,9 +3,42 @@
   command = "pnpm build"
   publish = "dist/client"
 
+[build.environment]
+  NODE_VERSION = "24"
+
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/artists.html"
+  to = "/artists"
+  status = 301
+
+[[redirects]]
+  from = "/bookings.html"
+  to = "/bookings"
+  status = 301
+
+[[redirects]]
+  from = "/details.html"
+  to = "/details"
+  status = 301
+
+[[redirects]]
+  from = "/gallery.html"
+  to = "/gallery"
+  status = 301
+
+[[redirects]]
+  from = "/select-slot.html"
+  to = "/select-slot"
+  status = 301
+
+[[redirects]]
+  from = "/team.html"
+  to = "/team"
+  status = 301
 
 [[redirects]]
   from = "/api/content"
