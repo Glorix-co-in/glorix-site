@@ -1,141 +1,116 @@
-export default async (request: Request, context: any) => {
-  const url = new URL(request.url);
-  const eventId = url.searchParams.get("id");
-  const slotEventId = url.searchParams.get("slot");
+import type { BookingEvent } from "../../src/bookings/types";
 
-  // No event id → normal page
-  if (!eventId) {
-    return context.next();
-  }
+declare const Netlify: { env: { get(name: string): string | undefined } };
 
-  try {
-    const origin = url.origin;
-
-    // Get current static event data
-    const eventsRes = await fetch(`${origin}/data/events.json`);
-    const events = await eventsRes.json();
-
-    const event = events.find((e: any) => e.id === eventId);
-
-    if (!event) {
-      return context.next();
-    }
-
-    // Get the normal details.html response
-    const response = await context.next();
-    let html = await response.text();
-
-    // A slot may point at a date-specific detail record. Use it for social
-    // metadata while leaving the page's `id` as the parent booking event.
-    const slotEvent = slotEventId
-      ? events.find((e: any) =>
-          e.id === slotEventId &&
-          (event.bookingOptions || []).some(
-            (option: any) => option.detailsEventId === e.id,
-          ),
-        )
-      : undefined;
-    const metadataEvent = slotEvent || event;
-    const title = `${metadataEvent.title} | GLORIX`;
-
-    const description =
-      metadataEvent.details?.description ||
-      `${metadataEvent.title} by GLORIX. View event details, venue, timings and tickets.`;
-
-    // Use the specially cropped shared poster for the parent listing. The
-    // date-specific Dandiya detail pages should use their own landscape art.
-    const isDandiyaParent = event.id === "glorix-dandiya-night-2026";
-    const imagePath = slotEvent
-      ? slotEvent.details?.detailsImage?.landscape || slotEvent.image
-      : isDandiyaParent
-      ? "assets/events/glorix_dandiya_night_2026_landscape_cropped.avif"
-      : event.details?.detailsImage?.landscape ||
-        metadataEvent.image ||
-        "assets/Poster.avif";
-
-    const imageUrl = new URL(imagePath, `${origin}/`).href;
-    const pageUrl = url.href;
-
-    const escapeHtml = (value: string) =>
-      String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;");
-
-    const safeTitle = escapeHtml(title);
-    const safeDescription = escapeHtml(description);
-    const safeImage = escapeHtml(imageUrl);
-    const safeUrl = escapeHtml(pageUrl);
-
-    html = html
-      .replace(
-        /<title>[\s\S]*?<\/title>/i,
-        `<title>${safeTitle}</title>`,
-      )
-
-      .replace(
-        /<meta\s+name="description"[\s\S]*?>/i,
-        `<meta name="description" content="${safeDescription}" />`,
-      )
-
-      .replace(
-        /<meta\s+property="og:url"[\s\S]*?>/i,
-        `<meta property="og:url" content="${safeUrl}" />`,
-      )
-
-      .replace(
-        /<meta\s+property="og:title"[\s\S]*?>/i,
-        `<meta property="og:title" content="${safeTitle}" />`,
-      )
-
-      .replace(
-        /<meta\s+property="og:description"[\s\S]*?>/i,
-        `<meta property="og:description" content="${safeDescription}" />`,
-      )
-
-      .replace(
-        /<meta\s+property="og:image"[\s\S]*?>/i,
-        `<meta property="og:image" content="${safeImage}" />`,
-      )
-
-      .replace(
-        /<meta\s+name="twitter:url"[\s\S]*?>/i,
-        `<meta name="twitter:url" content="${safeUrl}" />`,
-      )
-
-      .replace(
-        /<meta\s+name="twitter:title"[\s\S]*?>/i,
-        `<meta name="twitter:title" content="${safeTitle}" />`,
-      )
-
-      .replace(
-        /<meta\s+name="twitter:description"[\s\S]*?>/i,
-        `<meta name="twitter:description" content="${safeDescription}" />`,
-      )
-
-      .replace(
-        /<meta\s+name="twitter:image"[\s\S]*?>/i,
-        `<meta name="twitter:image" content="${safeImage}" />`,
-      );
-
-    return new Response(html, {
-      status: response.status,
-      headers: {
-        ...Object.fromEntries(response.headers),
-
-        // Browser/CDN can cache the generated page.
-        "Cache-Control": "public, max-age=0, must-revalidate",
-        "Netlify-CDN-Cache-Control":
-          "public, s-maxage=3600, stale-while-revalidate=86400",
-
-        "Content-Type": "text/html; charset=utf-8",
-      },
-    });
-  } catch (error) {
-    console.error("Event metadata edge function failed:", error);
-
-    // Never break the actual website because SEO generation failed.
-    return context.next();
-  }
+export const config = {
+  path: ["/details", "/select-slot", "/events/*"],
+  method: "GET",
+  onError: "bypass",
 };
+
+function escapeHtml(text: string) {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+async function loadEvents(deployment: string) {
+  try {
+    const response = await fetch(new URL("/api/query", deployment), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        path: "publishing:snapshot",
+        args: {},
+        format: "json",
+      }),
+      signal: AbortSignal.timeout(1500),
+    });
+    if (!response.ok) return [];
+    const result: { status: string; value?: { events: BookingEvent[] } } =
+      await response.json();
+    return result.status === "success" ? (result.value?.events ?? []) : [];
+  } catch {
+    return [];
+  }
+}
+
+export default async function eventMetadata(
+  request: Request,
+  context: { next(): Promise<Response> },
+) {
+  const url = new URL(request.url);
+  const eventPath = url.pathname.match(
+    /^\/events\/([a-z0-9-]+)(?:\/slots)?\/?$/i,
+  );
+  const id = eventPath?.[1] ?? url.searchParams.get("id");
+  const deployment =
+    Netlify.env.get("CONVEX_URL") ?? Netlify.env.get("VITE_CONVEX_URL");
+  if (!id || !deployment) return context.next();
+
+  const [shell, events] = await Promise.all([
+    context.next(),
+    loadEvents(deployment),
+  ]);
+  const event = events.find(
+    (item) => item.id === id && item.status !== "hidden",
+  );
+  if (
+    !event ||
+    !shell.ok ||
+    !shell.headers.get("content-type")?.includes("text/html")
+  )
+    return shell;
+
+  const slot = url.searchParams.get("slot");
+  const slotEvent = event.bookingOptions?.some(
+    (option) => option.detailsEventId === slot,
+  )
+    ? events.find((item) => item.id === slot && item.status !== "hidden")
+    : undefined;
+  const featured = slotEvent ?? event;
+  const title = escapeHtml(`${featured.title} | GLORIX`);
+  const description = escapeHtml(
+    featured.details.description ||
+      `${featured.title} by GLORIX. View event details, venue, timings and tickets.`,
+  );
+  const imagePath =
+    !slotEvent && event.id === "glorix-dandiya-night-2026"
+      ? "assets/events/glorix_dandiya_night_2026_landscape_cropped.avif"
+      : featured.details.detailsImage?.landscape || featured.image;
+  const image = escapeHtml(new URL(imagePath, url.origin).href);
+  url.searchParams.delete("preview-reveal");
+  const page = escapeHtml(url.href);
+  const tags = [
+    '<meta property="og:type" content="website">',
+    `<meta property="og:url" content="${page}">`,
+    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:description" content="${description}">`,
+    `<meta property="og:image" content="${image}">`,
+    '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="twitter:title" content="${title}">`,
+    `<meta name="twitter:description" content="${description}">`,
+    `<meta name="twitter:image" content="${image}">`,
+  ].join("\n");
+  const html = (await shell.text())
+    .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${title}</title>`)
+    .replace(
+      /<meta\s+name="description"[^>]*>/i,
+      () => `<meta name="description" content="${description}">`,
+    )
+    .replace(/<\/head>/i, () => `${tags}\n</head>`);
+
+  const headers = new Headers(shell.headers);
+  for (const header of [
+    "content-length",
+    "content-encoding",
+    "etag",
+    "last-modified",
+  ])
+    headers.delete(header);
+  headers.set("Cache-Control", "no-store");
+  headers.set("Netlify-CDN-Cache-Control", "no-store");
+  return new Response(html, { status: shell.status, headers });
+}

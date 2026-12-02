@@ -1,0 +1,9 @@
+[
+  {
+    "desktopImage": "assets/home/kirdaar_live_2026_carousel_landscape.avif",
+    "mobileImage": "assets/home/kirdaar_live_2026_carousel_portrait.avif",
+    "alt": "Kirdaar Live in Delhi",
+    "eventId": "kirdaar-live-2026",
+    "countdownBeforeBooking": true
+  }
+]
