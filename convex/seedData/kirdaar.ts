@@ -3,7 +3,7 @@ import type { ContentData } from "../../shared/content";
 export const kirdaarEvent = {
   id: "kirdaar-live-2026",
   title: "KIRDAAR PERFORMING LIVE: THE LEGACY CONTINUES",
-  image: "assets/events/kirdaar_live_2026_portrait.avif",
+  image: "assets/home/kirdaar_live_2026_carousel_portrait.avif",
   featuredBookingImage: "assets/events/kirdaar_live_2026_bookings.avif",
   date: "20th December 2026",
   status: "open",
