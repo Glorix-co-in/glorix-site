@@ -125,9 +125,9 @@ document.addEventListener("DOMContentLoaded", function () {
         // Replace image with video
         imgContainer.replaceChild(video, imageEl);
       } else {
-        // Featured events use their landscape poster; past events use portrait art.
+        // Featured events can provide a poster for the bookings card.
         const imageSrc = isFeatured
-          ? event.details?.detailsImage?.landscape || event.image
+          ? event.featuredBookingImage || event.details?.detailsImage?.landscape || event.image
           : !isUpcoming
           ? event.details?.detailsImage?.portrait || event.image
           : event.image;
