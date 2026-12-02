@@ -1,13 +1,61 @@
 document.addEventListener("DOMContentLoaded", function () {
   let carouselInterval;
+  let posterRevealInterval;
   // ===== Carousel =====
   const carouselTrack = document.getElementById("carouselTrack");
   const carouselTemplate = document.getElementById("carouselTemplate");
+  const posterRevealTemplate = document.getElementById("posterRevealTemplate");
+  function startPosterRevealCountdown(revealAt, onReveal) {
+    const timeFormat = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+    const dayFormat = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "numeric",
+    });
+    const slides = Array.from(carouselTrack.querySelectorAll(".poster-reveal-slide"), (slide) => ({
+      digits: slide.querySelectorAll(".poster-reveal__digit"),
+      time: slide.querySelector(".poster-reveal__time"),
+      progress: slide.querySelector(".poster-reveal__progress i"),
+    }));
+
+    function tick() {
+      const now = Date.now();
+      const remaining = revealAt - now;
+      if (remaining <= 0) {
+        clearInterval(posterRevealInterval);
+        onReveal();
+        return;
+      }
+      const seconds = Math.ceil(remaining / 1000);
+      const digits = [
+        Math.floor(seconds / 3600),
+        Math.floor(seconds / 60) % 60,
+        seconds % 60,
+      ].map((value) => String(value).padStart(2, "0")).join("");
+      const progress = Math.max(0, 100 * (1 - remaining / (12 * 60 * 60 * 1000)));
+      const day = dayFormat.format(now) === dayFormat.format(revealAt) ? "Today" : "Tomorrow";
+
+      for (const story of slides) {
+        story.digits.forEach((digit, index) => {
+          if (digit.textContent !== digits[index]) digit.textContent = digits[index];
+        });
+        story.progress.style.width = `${progress}%`;
+        story.time.textContent = `${day} at ${timeFormat.format(revealAt)}`;
+      }
+    }
+
+    posterRevealInterval = setInterval(tick, 250);
+    tick();
+  }
 
   const originalYoutubeWrapper = document.getElementById("youtube-original");
 
   if (carouselTrack && carouselTemplate) {
-    fetch("data/carousel.json")
+    fetch("data/carousel.json", { cache: "no-cache" })
       .then((response) => response.json())
       .then((slidesData) => {
         // make sure slidesData is always an array
@@ -43,10 +91,23 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         function renderCarousel() {
+          clearInterval(posterRevealInterval);
           carouselTrack.innerHTML = "";
           const isMobile = window.innerWidth <= 768;
+          const visibleSlides = getVisibleSlides();
+          const revealSlide = visibleSlides.find((slide) => slide.posterRevealEventId);
+          const revealEventId = revealSlide?.posterRevealEventId;
+          const revealAt = Date.parse(window.GLORIX_CONFIG.getBookingOpensAtISOFor(revealEventId));
+          const isBeforeReveal = Number.isFinite(revealAt) && Date.now() < revealAt &&
+            !window.GLORIX_CONFIG.isRevealPreviewFor(revealEventId);
 
-          getVisibleSlides().forEach((slide) => {
+          if (isBeforeReveal) {
+            carouselTrack.appendChild(posterRevealTemplate.content.cloneNode(true));
+          }
+
+          visibleSlides.forEach((slide) => {
+            if (slide.posterRevealEventId) return;
+            if (isBeforeReveal && slide.hideBeforePosterReveal) return;
             const clone = carouselTemplate.content.cloneNode(true);
 
             // handle YouTube embed specially
@@ -114,6 +175,7 @@ document.addEventListener("DOMContentLoaded", function () {
           });
           if (carouselInterval) clearInterval(carouselInterval);
           carouselInterval = GlorixCarousel.init(carouselTrack, 3000);
+          if (isBeforeReveal) startPosterRevealCountdown(revealAt, renderCarousel);
         }
 
         // Wait for the global booking-open date to load, then render.

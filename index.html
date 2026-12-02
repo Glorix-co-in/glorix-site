@@ -19,6 +19,7 @@
     <link rel="icon" href="favicon-16x16.png" sizes="16x16" type="image/png" />
     <link rel="stylesheet" href="global.css" />
     <link rel="stylesheet" href="index.css" />
+    <link rel="stylesheet" href="poster-reveal.css?v=mobile-spacing" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
@@ -26,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Open+Sans:wght@300;400;600;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Open+Sans:wght@300;400;600;800&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media = 'all'"
@@ -389,6 +390,42 @@
     </dialog>
 
     <!-- Templates (outside main content wrapper) -->
+    <template id="posterRevealTemplate">
+      <div class="carousel-slide poster-reveal-slide" data-slide-duration="9000">
+        <div class="poster-reveal__frame">
+          <div class="poster-reveal__story">
+            <div class="poster-reveal__top">
+              <span>POSTER REVEAL</span>
+              <span class="poster-reveal__live"><i></i>LIVE</span>
+            </div>
+
+            <h2 class="poster-reveal__heading"><span>Countdown</span><span class="poster-reveal__outline">Started</span></h2>
+
+            <div class="poster-reveal__poster" aria-hidden="true">
+              <div class="poster-reveal__glow poster-reveal__glow-yellow"></div>
+              <div class="poster-reveal__glow poster-reveal__glow-purple"></div>
+              <span class="poster-reveal__symbol">?</span>
+              <span class="poster-reveal__tape">SEALED</span>
+            </div>
+
+            <div class="poster-reveal__clock" role="timer" aria-label="Time left until the reveal">
+              <div class="poster-reveal__unit"><div class="poster-reveal__digits"><span class="poster-reveal__digit">0</span><span class="poster-reveal__digit">0</span></div><span class="poster-reveal__label">HOURS</span></div>
+              <div class="poster-reveal__separator" aria-hidden="true">:</div>
+              <div class="poster-reveal__unit"><div class="poster-reveal__digits"><span class="poster-reveal__digit">0</span><span class="poster-reveal__digit">0</span></div><span class="poster-reveal__label">MINUTES</span></div>
+              <div class="poster-reveal__separator" aria-hidden="true">:</div>
+              <div class="poster-reveal__unit"><div class="poster-reveal__digits"><span class="poster-reveal__digit">0</span><span class="poster-reveal__digit">0</span></div><span class="poster-reveal__label">SECONDS</span></div>
+            </div>
+
+            <div class="poster-reveal__footer">
+              <p class="poster-reveal__time"></p>
+              <p class="poster-reveal__caption">Poster reveal</p>
+              <div class="poster-reveal__progress"><i></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
     <template id="carouselTemplate">
       <div class="carousel-slide">
         <div class="carousel-bg-blur">
@@ -498,7 +535,7 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.1/dist/Flip.min.js"></script>
     <script src="carousel.js"></script>
     <script src="script.js"></script>
-    <script src="site-config.js"></script>
-    <script src="main.js"></script>
+    <script src="site-config.js?v=reveal-preview"></script>
+    <script src="main.js?v=reveal-preview"></script>
   </body>
 </html>

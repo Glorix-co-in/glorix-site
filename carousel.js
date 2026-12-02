@@ -16,6 +16,7 @@ window.GlorixCarousel = {
     const totalSlides = slides.length;
     let currentSlide = 0;
     let isTransitioning = false;
+    let slideShownAt = Date.now();
 
     const container = track.parentElement;
     let dotsContainer = container.querySelector(".carousel-dots");
@@ -33,6 +34,7 @@ window.GlorixCarousel = {
     }
 
     function updateDots() {
+      slideShownAt = Date.now();
       const dots = dotsContainer.querySelectorAll(".carousel-dot");
       dots.forEach((d, i) => d.classList.toggle("active", i === currentSlide));
     }
@@ -93,7 +95,11 @@ window.GlorixCarousel = {
       }
     }
 
-    const interval = setInterval(advanceSlide, duration);
+    const interval = setInterval(() => {
+      const slideDuration = Number(slides[currentSlide]?.dataset.slideDuration);
+      if (slideDuration && Date.now() - slideShownAt < slideDuration) return;
+      advanceSlide();
+    }, duration);
 
     let startX = 0;
     let startY = 0;
