@@ -46,7 +46,7 @@ export default function LoadingShell(props: { error?: string }) {
           <Block class={styles.circle} />
         </header>
       </Show>
-      <main id="main-content" aria-busy={!props.error}>
+      <main id="main-content" aria-busy={props.error ? "false" : "true"}>
         <Show
           when={props.error}
           fallback={
