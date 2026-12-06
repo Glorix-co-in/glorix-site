@@ -34,7 +34,7 @@ export default function Document(props: ParentProps) {
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Open+Sans:wght@300;400;600;800&display=swap"
         />
-        <title>Book Event Tickets — GLORIX</title>
+        <title>Glorix Entertainment</title>
         <HydrationScript />
       </head>
       <body>{props.children}</body>

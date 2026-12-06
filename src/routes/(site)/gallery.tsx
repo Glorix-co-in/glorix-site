@@ -11,7 +11,7 @@ export default function Page() {
   useGalleryAnimations(() => root);
   return (
     <>
-      <PageTitle title="Our Gallery" />
+      <PageTitle title="Gallery" />
 
       <main
         ref={(element) => {

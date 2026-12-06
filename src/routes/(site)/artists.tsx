@@ -11,7 +11,7 @@ export default function Page() {
   usePeopleAnimations(() => root);
   return (
     <>
-      <PageTitle title="Our Artists" />
+      <PageTitle title="Artists" />
 
       <main
         ref={(element) => {
