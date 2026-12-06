@@ -23,6 +23,9 @@ function HomeVideo(props: {
     name: "home-video-loading",
   });
   const [failed, setFailed] = createSignal(false, { name: "home-video-error" });
+  const [showControls, setShowControls] = createSignal(false, {
+    name: "home-video-intro-controls",
+  });
   let userPaused = false;
   onSettled(() => {
     video.player.className = styles.homeVideo;
@@ -78,6 +81,16 @@ function HomeVideo(props: {
     (entry) => entry.isIntersecting && entry.intersectionRatio >= 0.25,
   );
   const pageVisible = createPageVisibility();
+  createEffect(
+    () => props.active && visible() && pageVisible() && !loading() && !failed(),
+    (ready) => {
+      setShowControls(ready);
+      if (!ready) return;
+      const timer = setTimeout(() => setShowControls(false), 4000);
+      return () => clearTimeout(timer);
+    },
+    { name: "home-video-intro-controls-timer" },
+  );
   const togglePlayback = () => {
     if (video.player.paused) {
       userPaused = false;
@@ -114,7 +127,7 @@ function HomeVideo(props: {
         <button
           class={[
             styles.videoControl,
-            { [styles.videoPaused]: !video.playing() },
+            { [styles.videoPaused]: !video.playing() || showControls() },
           ]}
           type="button"
           aria-label={video.playing() ? "Pause video" : "Play video"}
@@ -131,7 +144,7 @@ function HomeVideo(props: {
         <button
           class={[
             styles.muteControl,
-            { [styles.videoPaused]: !video.playing() },
+            { [styles.videoPaused]: !video.playing() || showControls() },
           ]}
           type="button"
           aria-label={video.muted() ? "Unmute video" : "Mute video"}
