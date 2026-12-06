@@ -1,3 +1,4 @@
+import { assetUrl } from "../assetUrl";
 import styles from "./SlotPage.module.css";
 import { createMemo, For, Show } from "solid-js";
 import { useNavigate } from "@solidjs/router";
@@ -60,7 +61,7 @@ export default function SlotPage(props: { id?: string }) {
               </div>
               <div class={styles.event}>
                 <img
-                  src={"/" + item().image}
+                  src={assetUrl(item().image)}
                   alt={item().title}
                   id="eventThumb"
                   class={styles.image}

@@ -1,3 +1,4 @@
+import { assetUrl } from "../assetUrl";
 import {
   createEffect,
   createMemo,
@@ -364,11 +365,7 @@ export default function TagInput(props: {
               >
                 <Show when={option.image}>
                   {(image) => (
-                    <img
-                      src={`/${image().replace(/^\//, "")}`}
-                      alt=""
-                      loading="lazy"
-                    />
+                    <img src={assetUrl(image())} alt="" loading="lazy" />
                   )}
                 </Show>
                 <span>

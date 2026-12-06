@@ -6,7 +6,9 @@ import {
 } from "node:crypto";
 import { ConvexHttpClient } from "convex/browser";
 import { ConvexError } from "convex/values";
+import { createRouteHandler } from "uploadthing/server";
 import { api } from "../convex/_generated/api.js";
+import { createImageRouter } from "./uploadRouter.ts";
 import type { BookingEvent } from "../src/bookings/types.ts";
 import type { Id } from "../convex/_generated/dataModel";
 import type { FunctionArgs } from "convex/server";
@@ -15,6 +17,7 @@ export interface AdminConfig {
   convexUrl?: string;
   password?: string;
   secret?: string;
+  uploadthingToken?: string;
 }
 
 const sessionSeconds = 8 * 60 * 60;
@@ -79,11 +82,37 @@ export function createAdminHandler(config: AdminConfig) {
     ) => respond({ error }, status, headers);
     const url = new URL(request.url);
     const action = url.searchParams.get("action") ?? "session";
+    const requestOrigin = request.headers.get("origin");
     if (
       request.method !== "GET" &&
-      request.headers.get("origin") !== url.origin
+      requestOrigin &&
+      requestOrigin !== url.origin
     )
       return fail("Request origin is not allowed.", 403);
+    // UploadThing speaks its own protocol on this endpoint (presign + signed
+    // callbacks). It only handles tiny JSON requests; image bytes go straight
+    // to UploadThing storage. Admin access is re-checked inside the router.
+    const uploadthingAction =
+      url.searchParams.has("actionType") ||
+      request.headers.get("uploadthing-hook") !== null;
+    if (uploadthingAction) {
+      if (!configured || !config.uploadthingToken)
+        return fail("Image uploads are not configured.", 503);
+      const isLocal =
+        url.hostname === "localhost" ||
+        url.hostname === "127.0.0.1" ||
+        url.hostname === "[::1]";
+      const routeHandler = createRouteHandler({
+        router: createImageRouter(sessionValid),
+        config: {
+          token: config.uploadthingToken,
+          isDev: isLocal,
+          callbackUrl: `${url.origin}/api/admin`,
+          logLevel: "Error",
+        },
+      });
+      return routeHandler(request);
+    }
     if (request.method === "GET" && action === "session")
       return respond({
         configured,

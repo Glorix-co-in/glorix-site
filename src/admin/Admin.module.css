@@ -612,6 +612,22 @@
   grid-column: 1 / -1;
   min-width: 0;
 }
+.uploadRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.uploadButton {
+  cursor: pointer;
+}
+.uploadBusy {
+  opacity: 0.7;
+  pointer-events: none;
+}
+.fileInput {
+  display: none;
+}
 .check {
   display: flex;
   align-items: center;

@@ -1,3 +1,4 @@
+import { assetUrl } from "../assetUrl";
 import type { BookingEvent } from "./types";
 import { announcementDate, eventMedia, eventPrice } from "./formatters";
 import { eventHref, isSoldOut } from "./rules";
@@ -35,8 +36,8 @@ export function toAnnouncementView(
       ? event.details.time.join(", ")
       : event.details.time,
     venues: venues.length ? venues : [event.details.venue ?? ""],
-    desktopImage: "/" + media.desktopImage,
-    mobileImage: "/" + media.mobileImage,
+    desktopImage: assetUrl(media.desktopImage),
+    mobileImage: assetUrl(media.mobileImage),
     priceLabel:
       price !== undefined && formattedPrice.showSuffix
         ? `${formattedPrice.label} onwards`

@@ -1,7 +1,9 @@
+import ImageField from "./ImageField";
 import { For, Show } from "solid-js";
 import type { CollectionChange, ContentData } from "../../shared/content";
 import type { Doc } from "../../convex/_generated/dataModel";
 import { collections, fieldValue, type Field } from "./collections";
+import { assetFolder } from "./assetNaming";
 import type { CollectionEditorState } from "./useCollectionEditor";
 import { ToggleField, TextField, Section } from "./EventFields";
 import CampaignFields from "./CampaignFields";
@@ -19,6 +21,14 @@ function CollectionField(props: {
   editor: CollectionEditorState;
 }) {
   const value = () => fieldValue(props.draft.data, props.field.key);
+  const folder = () =>
+    assetFolder(
+      props.draft.table,
+      fieldValue(props.draft.data, "name"),
+      fieldValue(props.draft.data, "title"),
+      fieldValue(props.draft.data, "alt"),
+      fieldValue(props.draft.data, "id"),
+    );
   return (
     <Show
       when={props.field.kind === "checkbox"}
@@ -26,40 +36,66 @@ function CollectionField(props: {
         <Show
           when={props.field.kind === "event"}
           fallback={
-            <TextField
-              label={props.field.label}
-              value={
-                typeof value() === "boolean"
-                  ? undefined
-                  : (value() as string | number | undefined)
-              }
-              type={
-                props.field.kind === "number"
-                  ? "number"
-                  : props.field.kind === "url"
-                    ? "url"
-                    : "text"
-              }
-              multiline={props.field.kind === "textarea"}
-              required={props.field.required}
-              hint={props.field.hint}
-              placeholder={props.field.placeholder}
-              rows={props.field.rows}
-              wide={props.field.wide}
-              min={props.field.min}
-              max={props.field.max}
-              step="1"
-              onChange={(value) =>
-                props.editor.field(
-                  props.field.key,
-                  props.field.kind === "number"
-                    ? value === ""
+            <Show
+              when={[
+                "image",
+                "src",
+                "logo",
+                "desktopImage",
+                "mobileImage",
+              ].includes(props.field.key)}
+              fallback={
+                <TextField
+                  label={props.field.label}
+                  value={
+                    typeof value() === "boolean"
                       ? undefined
-                      : Number(value)
-                    : value || (props.field.required ? "" : undefined),
-                )
+                      : (value() as string | number | undefined)
+                  }
+                  type={
+                    props.field.kind === "number"
+                      ? "number"
+                      : props.field.kind === "url"
+                        ? "url"
+                        : "text"
+                  }
+                  multiline={props.field.kind === "textarea"}
+                  required={props.field.required}
+                  hint={props.field.hint}
+                  placeholder={props.field.placeholder}
+                  rows={props.field.rows}
+                  wide={props.field.wide}
+                  min={props.field.min}
+                  max={props.field.max}
+                  step="1"
+                  onChange={(value) =>
+                    props.editor.field(
+                      props.field.key,
+                      props.field.kind === "number"
+                        ? value === ""
+                          ? undefined
+                          : Number(value)
+                        : value || (props.field.required ? "" : undefined),
+                    )
+                  }
+                />
               }
-            />
+            >
+              <ImageField
+                label={props.field.label}
+                name={props.field.key}
+                folder={folder()}
+                value={String(value() ?? "")}
+                required={props.field.required}
+                wide={props.field.wide}
+                onChange={(v) =>
+                  props.editor.field(
+                    props.field.key,
+                    v || (props.field.required ? "" : undefined),
+                  )
+                }
+              />
+            </Show>
           }
         >
           <label class={styles.field}>

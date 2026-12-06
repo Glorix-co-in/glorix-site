@@ -1,3 +1,4 @@
+import { assetUrl } from "../assetUrl";
 import type { BookingEvent } from "./types";
 import { eventMedia, eventPrice, formatBookingOpening } from "./formatters";
 import { isSoldOut, safeExternalUrl } from "./rules";
@@ -74,7 +75,7 @@ export function toEventDetails(
     artists: featuredArtists,
     showArtists: !details.hideArtists && featuredArtists.length > 0,
     stageImage: details.stageLayoutImage
-      ? "/" + details.stageLayoutImage
+      ? assetUrl(details.stageLayoutImage)
       : undefined,
     slides: [
       { ...eventMedia(event), alt: event.title },

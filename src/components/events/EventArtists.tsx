@@ -1,3 +1,4 @@
+import { assetUrl } from "../../assetUrl";
 import typography from "./typography.module.css";
 import styles from "./EventArtists.module.css";
 import { For } from "solid-js";
@@ -31,7 +32,7 @@ export default function EventArtists(props: {
                   }}
                 >
                   <img
-                    src={"/" + artist.image}
+                    src={assetUrl(artist.image)}
                     alt={artist.name}
                     loading="lazy"
                   />

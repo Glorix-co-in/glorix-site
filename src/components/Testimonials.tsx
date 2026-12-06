@@ -1,3 +1,4 @@
+import { assetUrl } from "../assetUrl";
 import styles from "./Testimonials.module.css";
 import {
   createEffect,
@@ -59,7 +60,7 @@ export default function Testimonials() {
                 <div class={styles.card}>
                   <div>
                     <img
-                      src={"/" + review.image}
+                      src={assetUrl(review.image)}
                       alt={review.name}
                       class={styles.image}
                       loading="lazy"
