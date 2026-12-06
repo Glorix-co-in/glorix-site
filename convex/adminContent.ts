@@ -228,8 +228,16 @@ async function validate(ctx: MutationCtx, change: CollectionChange) {
       break;
     }
     case "carousel": {
-      required(change.data.desktopImage, "Desktop image");
-      required(change.data.alt, "Image description");
+      if (change.data.mediaType === "video") {
+        required(change.data.desktopVideo ?? "", "Desktop video URL");
+        if (change.data.desktopVideo === "#" || change.data.mobileVideo === "#")
+          invalid("Video URLs must start with https:// or http://.");
+        link(change.data.desktopVideo);
+        link(change.data.mobileVideo);
+      } else {
+        required(change.data.desktopImage, "Desktop image");
+      }
+      required(change.data.alt, "Slide description");
       const event = await eventExists(
         ctx,
         change.data.eventId,

@@ -33,7 +33,7 @@ export default function Page() {
   );
   return (
     <>
-      <PageTitle title="Glorix Entertainment" />
+      <PageTitle title="Glorix Entertainment" suffix={false} />
 
       <main
         ref={(element) => {

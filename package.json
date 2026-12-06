@@ -28,6 +28,10 @@
     "vite": "^8.1.5"
   },
   "dependencies": {
+    "@solid-primitives/intersection-observer": "^3.0.0",
+    "@solid-primitives/media": "^4.0.0",
+    "@solid-primitives/page-utilities": "^3.0.0",
+    "@solid-primitives/video": "^1.0.0",
     "@solidjs/router": "2.0.1",
     "@solidjs/web": "2.0.4",
     "convex": "^1.51.0",

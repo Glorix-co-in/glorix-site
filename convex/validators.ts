@@ -108,6 +108,10 @@ export const contentValidators = {
   }),
   carousel: v.object({
     ...slide.fields,
+    mediaType: v.optional(v.union(v.literal("image"), v.literal("video"))),
+    desktopVideo: v.optional(v.string()),
+    mobileVideo: v.optional(v.string()),
+    videoMuted: v.optional(v.boolean()),
     countdownBeforeBooking: v.optional(v.boolean()),
   }),
   collaborations: v.object({ name: v.string(), logo: v.string() }),

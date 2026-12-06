@@ -1,9 +1,9 @@
 import { createEffect } from "solid-js";
-export default function PageTitle(props: { title: string }) {
+export default function PageTitle(props: { title: string; suffix?: boolean }) {
   createEffect(
-    () => props.title,
-    (title) => {
-      document.title = title + " — GLORIX";
+    () => ({ title: props.title, suffix: props.suffix !== false }),
+    ({ title, suffix }) => {
+      document.title = suffix ? title + " | GLORIX" : title;
     },
     { name: "page-title" },
   );

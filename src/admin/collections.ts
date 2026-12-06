@@ -83,6 +83,15 @@ export const collections = {
     label: "Home carousel",
     singular: "carousel slide",
     fields: [
+      { key: "mediaType", label: "Slide type" },
+      { key: "desktopVideo", label: "Desktop video URL", kind: "url" },
+      { key: "mobileVideo", label: "Mobile video URL", kind: "url" },
+      {
+        key: "videoMuted",
+        label: "Always muted",
+        kind: "checkbox",
+        hint: "When off, video starts muted and visitors can turn sound on.",
+      },
       {
         key: "desktopImage",
         label: "Desktop image asset path",

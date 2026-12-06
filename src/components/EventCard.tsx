@@ -4,13 +4,13 @@ import { useNavigate } from "@solidjs/router";
 import type { BookingEvent } from "../bookings/types";
 import { eventHref } from "../bookings/rules";
 import { eventMedia, shortEventDate } from "../bookings/formatters";
-import { useMediaQuery } from "../lib/useMediaQuery";
+import { createMediaQuery } from "@solid-primitives/media";
 export default function EventCard(props: {
   event: BookingEvent;
   upcoming: boolean;
 }) {
   const navigate = useNavigate();
-  const mobile = useMediaQuery("(max-width: 768px)");
+  const mobile = createMediaQuery("(max-width: 768px)");
   const featured = () => Boolean(props.upcoming && props.event.isFeatured);
   const image = () =>
     featured()

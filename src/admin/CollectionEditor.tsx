@@ -86,11 +86,20 @@ function CollectionField(props: {
         </Show>
       }
     >
-      <ToggleField
-        label={props.field.label}
-        checked={Boolean(value())}
-        onChange={(checked) => props.editor.field(props.field.key, checked)}
-      />
+      <>
+        <ToggleField
+          label={props.field.label}
+          checked={
+            props.field.key === "videoMuted"
+              ? value() !== false
+              : Boolean(value())
+          }
+          onChange={(checked) => props.editor.field(props.field.key, checked)}
+        />
+        <Show when={props.field.hint}>
+          <p class={styles.hint}>{props.field.hint}</p>
+        </Show>
+      </>
     </Show>
   );
 }
@@ -192,17 +201,62 @@ export default function CollectionEditor(props: {
           keyed
           fallback={
             <Section fieldsClass={styles.collectionFields}>
+              <Show when={props.draft.table === "carousel" && props.draft.data}>
+                {(slide) => (
+                  <label class={styles.field}>
+                    <span>Slide type</span>
+                    <select
+                      value={slide().mediaType ?? "image"}
+                      onChange={(event) =>
+                        props.editor.field(
+                          "mediaType",
+                          event.currentTarget.value,
+                        )
+                      }
+                    >
+                      <option value="image">Image</option>
+                      <option value="video">Video</option>
+                    </select>
+                  </label>
+                )}
+              </Show>
               <For each={collections[props.draft.table].fields}>
                 {(field) => (
-                  <CollectionField
-                    field={field}
-                    draft={props.draft}
-                    events={props.events}
-                    editor={props.editor}
-                  />
+                  <Show
+                    when={
+                      props.draft.table !== "carousel" ||
+                      (field.key !== "mediaType" &&
+                        (props.draft.data.mediaType === "video"
+                          ? !["desktopImage", "mobileImage"].includes(field.key)
+                          : ![
+                              "desktopVideo",
+                              "mobileVideo",
+                              "videoMuted",
+                            ].includes(field.key)))
+                    }
+                  >
+                    <CollectionField
+                      field={
+                        props.draft.table === "carousel" &&
+                        props.draft.data.mediaType === "video" &&
+                        field.key === "desktopVideo"
+                          ? { ...field, required: true }
+                          : field
+                      }
+                      draft={props.draft}
+                      events={props.events}
+                      editor={props.editor}
+                    />
+                  </Show>
                 )}
               </For>
-              <Show when={props.draft.table === "carousel" && props.draft.data}>
+              <Show
+                when={
+                  props.draft.table === "carousel" &&
+                  props.draft.data.mediaType !== "video" &&
+                  props.draft.data
+                }
+              >
                 {(slide) => (
                   <CarouselRevealFields
                     slide={slide()}

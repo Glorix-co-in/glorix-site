@@ -14,6 +14,94 @@
   padding: 0;
   max-width: 100%;
 }
+.videoContainer {
+  width: 100%;
+  height: 100%;
+}
+.homeVideo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.videoControl {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 0;
+  color: white;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.videoControl:focus-visible,
+.videoControl.videoPaused {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .viewport:hover .videoControl {
+    opacity: 1;
+  }
+}
+.videoControl svg {
+  width: 40px;
+  height: 40px;
+}
+.muteControl {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.muteControl:focus-visible,
+.muteControl.videoPaused {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .viewport:hover .muteControl {
+    opacity: 1;
+  }
+}
+.muteControl svg {
+  width: 28px;
+  height: 28px;
+}
+.videoSpinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 38px;
+  height: 38px;
+  margin: -19px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: videoSpin 0.8s linear infinite;
+}
+@keyframes videoSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .event {
   width: 100%;
   aspect-ratio: 16 / 7;
