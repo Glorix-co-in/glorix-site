@@ -7,10 +7,10 @@ import {
   onSettled,
 } from "solid-js";
 import { useContent } from "../content/useContent";
-import { useMediaQuery } from "../lib/useMediaQuery";
+import { createMediaQuery } from "@solid-primitives/media";
 export default function Testimonials() {
   const content = useContent();
-  const mobile = useMediaQuery("(max-width: 768px)");
+  const mobile = createMediaQuery("(max-width: 768px)");
   const [page, setPage] = createSignal(0, { name: "testimonial-page" });
   const [paused, setPaused] = createSignal(false, {
     name: "testimonials-paused",

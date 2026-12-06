@@ -1,26 +1,34 @@
-import { createEffect, createSignal, type Accessor } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  type Accessor,
+} from "solid-js";
 
 // Schedule deadlines instead of refiltering every second.
 export function useBoundaryClock(boundaries: Accessor<number[]>) {
-  const [now, setNow] = createSignal(Date.now(), {
-    name: "booking-boundary-time",
+  const [tick, setTick] = createSignal(0, {
+    name: "booking-boundary-tick",
   });
+  const now = createMemo(
+    () => {
+      boundaries();
+      tick();
+      return Date.now();
+    },
+    { name: "booking-boundary-time" },
+  );
   createEffect(
-    boundaries,
-    (times) => {
+    () => ({ times: boundaries(), current: now() }),
+    ({ times, current }) => {
       let timer: ReturnType<typeof setTimeout> | undefined;
-      const update = () => {
-        if (timer) clearTimeout(timer);
-        const current = Date.now();
-        setNow(current);
-        const next = times.find((time) => time > current);
-        if (next !== undefined)
-          timer = setTimeout(
-            update,
-            Math.max(1, Math.min(next - current, 2_147_483_647)),
-          );
-      };
-      update();
+      const update = () => setTick((value) => value + 1);
+      const next = times.find((time) => time > current);
+      if (next !== undefined)
+        timer = setTimeout(
+          update,
+          Math.max(1, Math.min(next - Date.now(), 2_147_483_647)),
+        );
       window.addEventListener("focus", update);
       return () => {
         if (timer) clearTimeout(timer);

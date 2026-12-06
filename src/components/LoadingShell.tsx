@@ -1,6 +1,5 @@
 import { createMemo, For, Match, Show, Switch } from "solid-js";
 import { useLocation } from "@solidjs/router";
-import Header from "./Header";
 import Footer from "./Footer";
 import a11y from "../styles/accessibility.module.css";
 import styles from "./LoadingShell.module.css";
@@ -39,7 +38,7 @@ export default function LoadingShell(props: { error?: string }) {
   const eventPage = () => kind() === "details" || kind() === "slots";
   return (
     <div class={[styles.shell, { [styles.eventShell]: eventPage() }]}>
-      <Show when={eventPage()} fallback={<Header animate={false} />}>
+      <Show when={eventPage()}>
         <header class={styles.eventHeader} aria-hidden="true">
           <Block class={styles.circle} />
           <Block class={styles.heading} />
