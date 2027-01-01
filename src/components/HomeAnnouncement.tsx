@@ -1,3 +1,4 @@
+import { assetUrl } from "../assetUrl";
 import styles from "./announcement/Announcement.module.css";
 import { createMemo, For } from "solid-js";
 import { useBookings } from "../bookings/useBookings";
@@ -30,8 +31,8 @@ export default function HomeAnnouncement() {
       return popup
         ? {
             ...view,
-            desktopImage: "/" + popup.desktopImage,
-            mobileImage: "/" + (popup.mobileImage || popup.desktopImage),
+            desktopImage: assetUrl(popup.desktopImage),
+            mobileImage: assetUrl(popup.mobileImage || popup.desktopImage),
             imageAlt: popup.alt,
           }
         : view;

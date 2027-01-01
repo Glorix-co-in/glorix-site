@@ -1,3 +1,4 @@
+import { assetUrl } from "../assetUrl";
 import styles from "./PeopleGrid.module.css";
 import { For } from "solid-js";
 export interface Person {
@@ -26,7 +27,7 @@ export default function PeopleGrid(props: {
             rel="noopener noreferrer"
           >
             <img
-              src={"/" + person.image}
+              src={assetUrl(person.image)}
               alt={props.team ? person.role || person.name : person.name}
               loading="lazy"
             />

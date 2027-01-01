@@ -1,8 +1,10 @@
+import ImageField from "./ImageField";
 import { For, Show } from "solid-js";
 import type { ContentData } from "../../shared/content";
 import type { Doc } from "../../convex/_generated/dataModel";
 import type { CollectionEditorState } from "./useCollectionEditor";
 import { DateTimeField, TextField, ToggleField, Section } from "./EventFields";
+import { assetFolder, slugifyAssetSegment } from "./assetNaming";
 import TagInput from "./TagInput";
 import styles from "./Admin.module.css";
 
@@ -13,18 +15,23 @@ function SlideFields(props: {
   label: string;
   value: Slide;
   events: Doc<"events">[];
+  folder: string;
   onChange: (patch: Partial<Slide>) => void;
 }) {
   return (
     <>
-      <TextField
+      <ImageField
         label={`${props.label} desktop image`}
+        name={`${slugifyAssetSegment(props.label)}-desktop-image`}
+        folder={props.folder}
         required
         value={props.value.desktopImage}
         onChange={(value) => props.onChange({ desktopImage: value })}
       />
-      <TextField
+      <ImageField
         label={`${props.label} mobile image`}
+        name={`${slugifyAssetSegment(props.label)}-mobile-image`}
+        folder={props.folder}
         value={props.value.mobileImage}
         onChange={(value) =>
           props.onChange({ mobileImage: value || undefined })
@@ -57,6 +64,9 @@ function SlideFields(props: {
     </>
   );
 }
+
+const campaignFolderOf = (value: Campaign) =>
+  assetFolder("campaigns", value.id);
 
 export default function CampaignFields(props: {
   value: Campaign;
@@ -167,6 +177,7 @@ export default function CampaignFields(props: {
                     label="Carousel"
                     value={carousel()}
                     events={props.events}
+                    folder={campaignFolderOf(props.value) + "__home-carousel"}
                     onChange={update}
                   />
                   <label class={styles.field}>
@@ -199,6 +210,7 @@ export default function CampaignFields(props: {
             label="Popup"
             value={props.value.effects.homePopup}
             events={props.events}
+            folder={campaignFolderOf(props.value) + "__home-popup"}
             onChange={(patch) =>
               props.editor.campaign((draft) => {
                 Object.assign(draft.effects.homePopup, patch);

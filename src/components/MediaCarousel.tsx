@@ -1,3 +1,4 @@
+import { assetUrl } from "../assetUrl";
 import styles from "./MediaCarousel.module.css";
 import layout from "../styles/site.module.css";
 import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
@@ -212,8 +213,9 @@ export default function MediaCarousel(props: {
     { name: "carousel-autoplay" },
   );
   const image = (slide: Slide) =>
-    "/" +
-    (mobile() ? slide.mobileImage || slide.desktopImage : slide.desktopImage);
+    assetUrl(
+      mobile() ? slide.mobileImage || slide.desktopImage : slide.desktopImage,
+    );
   const content = (
     <>
       <div

@@ -1,3 +1,4 @@
+import { assetUrl } from "../assetUrl";
 import styles from "./EventCard.module.css";
 import { Show } from "solid-js";
 import { useNavigate } from "@solidjs/router";
@@ -34,9 +35,13 @@ export default function EventCard(props: {
         >
           <div
             class={styles.image}
-            style={{ "--bg-image": 'url("/' + image() + '")' }}
+            style={{ "--bg-image": `url("${assetUrl(image())}")` }}
           >
-            <img src={"/" + image()} alt={props.event.title} loading="lazy" />
+            <img
+              src={assetUrl(image())}
+              alt={props.event.title}
+              loading="lazy"
+            />
           </div>
           <div class={styles.content}>
             <h3 class={styles.title}>{props.event.title}</h3>
@@ -57,9 +62,9 @@ export default function EventCard(props: {
       >
         <div
           class={styles.image}
-          style={{ "--bg-image": 'url("/' + image() + '")' }}
+          style={{ "--bg-image": `url("${assetUrl(image())}")` }}
         >
-          <img src={"/" + image()} alt={props.event.title} loading="lazy" />
+          <img src={assetUrl(image())} alt={props.event.title} loading="lazy" />
         </div>
         <div class={styles.info}>
           <div class={styles.text}>

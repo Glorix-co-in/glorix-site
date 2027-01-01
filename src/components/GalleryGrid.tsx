@@ -1,3 +1,4 @@
+import { assetUrl } from "../assetUrl";
 import styles from "./GalleryGrid.module.css";
 import { For } from "solid-js";
 export interface GalleryItem {
@@ -41,7 +42,7 @@ export default function GalleryGrid(props: {
             data-animate="gallery-item"
           >
             <img
-              src={"/" + item.src}
+              src={assetUrl(item.src)}
               alt={item.alt}
               loading="lazy"
               style={{

@@ -1,3 +1,4 @@
+import { assetUrl } from "../assetUrl";
 import styles from "./Collaborations.module.css";
 import { createMemo, For } from "solid-js";
 import { useBookings } from "../bookings/useBookings";
@@ -86,7 +87,7 @@ export function Collaborations() {
               {(brand) => (
                 <div class={styles.item}>
                   <img
-                    src={"/" + brand.logo}
+                    src={assetUrl(brand.logo)}
                     alt={brand.name}
                     class={styles.logo}
                     loading="lazy"

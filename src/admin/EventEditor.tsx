@@ -1,3 +1,4 @@
+import ImageField from "./ImageField";
 import { createMemo, For, Show, onSettled, type ParentProps } from "solid-js";
 import type {
   BookingEvent,
@@ -21,6 +22,7 @@ import {
 } from "./EventFields";
 import styles from "./Admin.module.css";
 import { fallbackArtists } from "../../shared/content";
+import { assetFolder } from "./assetNaming";
 import TagInput from "./TagInput";
 
 export const statuses: { value: BookingStatus; label: string }[] = [
@@ -49,6 +51,7 @@ export default function EventEditor(props: {
   isNew?: boolean;
 }) {
   let form!: HTMLFormElement;
+  const eventFolder = () => assetFolder("events", props.event.title);
   const Panel = (panel: ParentProps<{ id: EditorTab }>) => (
     <div
       id={`event-panel-${panel.id}`}
@@ -587,45 +590,59 @@ export default function EventEditor(props: {
           </Show>
         </Panel>
         <Panel id="media">
-          <Section description="Use paths to assets already available on the site.">
-            <TextField
+          <Section description="Upload an image or enter an existing asset path.">
+            <ImageField
               label="Poster asset path"
+              name="image"
+              folder={eventFolder()}
               value={props.event.image}
               required
               wide
               placeholder="assets/events/poster.avif"
               onChange={(value) => props.editor.change("image", value)}
             />
-            <TextField
+            <ImageField
               label="Featured booking card image"
+              name="featuredBookingImage"
+              folder={eventFolder()}
               value={props.event.featuredBookingImage}
               hint="Optional landscape poster for this event’s featured Upcoming Events card."
               onChange={(value) =>
                 props.editor.change("featuredBookingImage", optional(value))
               }
             />
-            <TextField
+            <ImageField
               label="Landscape image"
+              name="landscape"
+              folder={eventFolder()}
               value={props.event.details.detailsImage?.landscape}
               onChange={(value) => props.editor.image("landscape", value)}
             />
-            <TextField
+            <ImageField
               label="Portrait image"
+              name="portrait"
+              folder={eventFolder()}
               value={props.event.details.detailsImage?.portrait}
               onChange={(value) => props.editor.image("portrait", value)}
             />
-            <TextField
+            <ImageField
               label="Desktop image"
+              name="desktop"
+              folder={eventFolder()}
               value={props.event.details.detailsImage?.desktop}
               onChange={(value) => props.editor.image("desktop", value)}
             />
-            <TextField
+            <ImageField
               label="Mobile image"
+              name="mobile"
+              folder={eventFolder()}
               value={props.event.details.detailsImage?.mobile}
               onChange={(value) => props.editor.image("mobile", value)}
             />
-            <TextField
+            <ImageField
               label="Stage layout image"
+              name="stageLayoutImage"
+              folder={eventFolder()}
               value={props.event.details.stageLayoutImage}
               onChange={(value) =>
                 props.editor.detail("stageLayoutImage", optional(value))
@@ -646,16 +663,20 @@ export default function EventEditor(props: {
                       </button>
                     </div>
                     <div class={styles.fields}>
-                      <TextField
+                      <ImageField
                         label="Desktop asset"
+                        name="desktopImage"
+                        folder={eventFolder() + "__carousel-" + (index() + 1)}
                         required
                         value={slide.desktopImage}
                         onChange={(value) =>
                           props.editor.slide(index(), "desktopImage", value)
                         }
                       />
-                      <TextField
+                      <ImageField
                         label="Mobile asset"
+                        name="mobileImage"
+                        folder={eventFolder() + "__carousel-" + (index() + 1)}
                         value={slide.mobileImage}
                         onChange={(value) =>
                           props.editor.slide(index(), "mobileImage", value)

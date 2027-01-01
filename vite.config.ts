@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => {
         convexUrl: env.VITE_CONVEX_URL,
         password: env.ADMIN_PASSWORD,
         secret: env.ADMIN_API_SECRET,
+        uploadthingToken: env.UPLOADTHING_TOKEN,
       }),
       solid({ start: true, diagnostics: true, extensions: [".jsx", ".tsx"] }),
       fileRoutes({ types: true }),

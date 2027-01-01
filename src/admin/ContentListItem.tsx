@@ -1,3 +1,4 @@
+import { assetUrl } from "../assetUrl";
 import { createSignal, createUniqueId, Show } from "solid-js";
 import type { Doc } from "../../convex/_generated/dataModel";
 import type { ContentTable } from "../../shared/content";
@@ -48,7 +49,7 @@ export default function ContentListItem(props: {
         onClick={() => props.onSelect()}
       >
         <Show when={recordImage(props.row)}>
-          {(image) => <img src={`/${image()}`} alt="" loading="lazy" />}
+          {(image) => <img src={assetUrl(image())} alt="" loading="lazy" />}
         </Show>
         <div class={styles.recordInfo}>
           <strong class={styles.recordTitle}>{recordTitle(props.row)}</strong>
