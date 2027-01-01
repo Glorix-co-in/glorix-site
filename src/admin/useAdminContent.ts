@@ -48,6 +48,9 @@ export function useAdminContent(onLoad: (content: SiteContent) => void) {
   const [configured, setConfigured] = createSignal(true, {
     name: "admin-configured",
   });
+  const [imageUploadsEnabled, setImageUploadsEnabled] = createSignal(false, {
+    name: "admin-image-uploads-enabled",
+  });
   const [pending, setPending] = createSignal<Operation | null>(null, {
     name: "admin-pending",
   });
@@ -116,8 +119,10 @@ export function useAdminContent(onLoad: (content: SiteContent) => void) {
       const session = await request<{
         configured: boolean;
         authenticated: boolean;
+        imageUploadsEnabled?: boolean;
       }>("session");
       setConfigured(session.configured);
+      setImageUploadsEnabled(session.imageUploadsEnabled === true);
       setAuthenticated(session.authenticated);
       if (session.authenticated) await load();
     });
@@ -216,6 +221,7 @@ export function useAdminContent(onLoad: (content: SiteContent) => void) {
     state,
     authenticated,
     configured,
+    imageUploadsEnabled,
     pending,
     error,
     notice,

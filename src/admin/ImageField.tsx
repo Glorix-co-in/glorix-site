@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { createContext, createSignal, Show, useContext } from "solid-js";
 import { genUploader } from "uploadthing/client";
 import type { ImageUploadRouter } from "../../server/uploadRouter";
 import { assetUrl } from "../assetUrl";
@@ -9,6 +9,7 @@ import styles from "./Admin.module.css";
 
 // Same endpoint as the admin API; image bytes go straight to UploadThing.
 const uploader = genUploader<ImageUploadRouter>({ url: "/api/admin" });
+export const ImageUploadsEnabled = createContext<() => boolean>(() => false);
 
 export default function ImageField(props: {
   label: string;
@@ -23,6 +24,7 @@ export default function ImageField(props: {
   name?: string;
   onChange: (value: string) => void;
 }) {
+  const uploadsEnabled = useContext(ImageUploadsEnabled);
   const [busy, setBusy] = createSignal(false, { name: "image-upload-busy" });
   const [progress, setProgress] = createSignal(0, {
     name: "image-upload-progress",
@@ -75,36 +77,43 @@ export default function ImageField(props: {
         hint={props.hint}
         onChange={props.onChange}
       />
-      <div class={styles.uploadRow}>
-        <label
-          class={[
-            styles.secondary,
-            styles.uploadButton,
-            { [styles.uploadBusy]: busy() },
-          ]}
-        >
-          <Show when={busy()} fallback="Upload image">
-            {message() === "Uploading…"
-              ? `Uploading… ${progress()}%`
-              : "Converting…"}
-          </Show>
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif"
-            disabled={busy()}
-            class={styles.fileInput}
-            onChange={(e) => {
-              void upload(e.currentTarget.files?.[0]);
-              e.currentTarget.value = "";
-            }}
-          />
-        </label>
-        <small>
-          JPEG, PNG, WebP or AVIF up to{" "}
-          {Math.round(maxSourceBytes / 1024 / 1024)} MB. Converted to AVIF in
-          your browser.
-        </small>
-      </div>
+      <Show
+        when={uploadsEnabled()}
+        fallback={
+          <small>Paste an HTTPS image URL or enter a site asset path.</small>
+        }
+      >
+        <div class={styles.uploadRow}>
+          <label
+            class={[
+              styles.secondary,
+              styles.uploadButton,
+              { [styles.uploadBusy]: busy() },
+            ]}
+          >
+            <Show when={busy()} fallback="Upload image">
+              {message() === "Uploading…"
+                ? `Uploading… ${progress()}%`
+                : "Converting…"}
+            </Show>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              disabled={busy()}
+              class={styles.fileInput}
+              onChange={(e) => {
+                void upload(e.currentTarget.files?.[0]);
+                e.currentTarget.value = "";
+              }}
+            />
+          </label>
+          <small>
+            JPEG, PNG, WebP or AVIF up to{" "}
+            {Math.round(maxSourceBytes / 1024 / 1024)} MB. Converted to AVIF in
+            your browser.
+          </small>
+        </div>
+      </Show>
       <Show when={message()}>
         <small role="status">{message()}</small>
       </Show>

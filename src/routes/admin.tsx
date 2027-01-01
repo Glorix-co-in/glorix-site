@@ -4,6 +4,7 @@ import EventEditor from "../admin/EventEditor";
 import ContentListItem from "../admin/ContentListItem";
 import CollectionEditor from "../admin/CollectionEditor";
 import AdminLogin from "../admin/AdminLogin";
+import { ImageUploadsEnabled } from "../admin/ImageField";
 import { eventFilters, useAdminWorkspace } from "../admin/useAdminWorkspace";
 import { collections } from "../admin/collections";
 import styles from "../admin/Admin.module.css";
@@ -294,56 +295,58 @@ export default function AdminPage() {
                   </For>
                 </div>
               </aside>
-              <Show
-                when={workspace.section() === "events"}
-                fallback={
+              <ImageUploadsEnabled value={admin.imageUploadsEnabled}>
+                <Show
+                  when={workspace.section() === "events"}
+                  fallback={
+                    <Show
+                      when={workspace.collectionEditor.form.draft}
+                      keyed
+                      fallback={
+                        <section class={styles.card}>
+                          <p class={styles.empty}>
+                            Select an item or add a new {singular()}.
+                          </p>
+                        </section>
+                      }
+                    >
+                      {(draft) => (
+                        <CollectionEditor
+                          draft={draft}
+                          editor={workspace.collectionEditor}
+                          events={admin.state.content.events}
+                          busy={busy()}
+                          onSave={(publish) => void workspace.save(publish)}
+                        />
+                      )}
+                    </Show>
+                  }
+                >
                   <Show
-                    when={workspace.collectionEditor.form.draft}
+                    when={workspace.eventEditor.form.event}
                     keyed
                     fallback={
                       <section class={styles.card}>
                         <p class={styles.empty}>
-                          Select an item or add a new {singular()}.
+                          Select an event or add a new one.
                         </p>
                       </section>
                     }
                   >
-                    {(draft) => (
-                      <CollectionEditor
-                        draft={draft}
-                        editor={workspace.collectionEditor}
+                    {(event) => (
+                      <EventEditor
+                        event={event}
+                        editor={workspace.eventEditor}
                         events={admin.state.content.events}
+                        artists={admin.state.content.artists}
                         busy={busy()}
+                        isNew={!workspace.eventEditor.form.original}
                         onSave={(publish) => void workspace.save(publish)}
                       />
                     )}
                   </Show>
-                }
-              >
-                <Show
-                  when={workspace.eventEditor.form.event}
-                  keyed
-                  fallback={
-                    <section class={styles.card}>
-                      <p class={styles.empty}>
-                        Select an event or add a new one.
-                      </p>
-                    </section>
-                  }
-                >
-                  {(event) => (
-                    <EventEditor
-                      event={event}
-                      editor={workspace.eventEditor}
-                      events={admin.state.content.events}
-                      artists={admin.state.content.artists}
-                      busy={busy()}
-                      isNew={!workspace.eventEditor.form.original}
-                      onSave={(publish) => void workspace.save(publish)}
-                    />
-                  )}
                 </Show>
-              </Show>
+              </ImageUploadsEnabled>
             </div>
           </Show>
         </Show>

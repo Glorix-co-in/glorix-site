@@ -40,6 +40,8 @@ export function createAdminHandler(config: AdminConfig) {
     config.secret &&
     config.secret.length >= 32,
   );
+  const imageUploadsEnabled =
+    configured && Boolean(config.uploadthingToken?.trim());
   const client = config.convexUrl
     ? new ConvexHttpClient(config.convexUrl)
     : undefined;
@@ -96,7 +98,7 @@ export function createAdminHandler(config: AdminConfig) {
       url.searchParams.has("actionType") ||
       request.headers.get("uploadthing-hook") !== null;
     if (uploadthingAction) {
-      if (!configured || !config.uploadthingToken)
+      if (!imageUploadsEnabled)
         return fail("Image uploads are not configured.", 503);
       const isLocal =
         url.hostname === "localhost" ||
@@ -116,6 +118,7 @@ export function createAdminHandler(config: AdminConfig) {
     if (request.method === "GET" && action === "session")
       return respond({
         configured,
+        imageUploadsEnabled,
         authenticated: configured && sessionValid(request),
       });
     if (!configured || !client || !config.secret || !config.password)
